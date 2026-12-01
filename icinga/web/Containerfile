@@ -1,0 +1,32 @@
+FROM arch
+EXPOSE 8000
+ENV ICINGAWEB_LOCALEDIR=/usr/share/icinga-php/icinga-L10n/locale
+ENTRYPOINT ["/usr/bin/php-fpm-legacy"]
+RUN BUILD_PKGS='base-devel composer go' \
+    && BUILD_DIR=/tmp/aur \
+    && mkdir --parents "$BUILD_DIR" \
+    && chown nobody "$BUILD_DIR" \
+    && pacman --noconfirm -Syu --needed \
+        $BUILD_PKGS \
+        php-legacy php-legacy-pgsql php-legacy-fpm \
+    && rm /etc/php-legacy/php-fpm.d/www.conf \
+    && cd "$BUILD_DIR/" \
+    && for pkg in \
+        icinga-php-library icinga-php-thirdparty icingaweb2 icinga-php-legacy \
+        icingaweb2-module-director icingadb icingadb-web; \
+    do \
+        runuser -u nobody -- \
+            curl --silent --show-error \
+            "https://aur.archlinux.org/cgit/aur.git/snapshot/$pkg.tar.gz" \
+            | runuser -u nobody -- tar -xz \
+        && pushd "$pkg/" \
+        && runuser -u nobody -- env HOME=$BUILD_DIR makepkg \
+        && pacman --noconfirm -U "$pkg"-*.pkg.tar.zst \
+        && popd \
+        || exit; \
+    done \
+    && pacman --noconfirm -Rs $BUILD_PKGS \
+    && rm -rf "$BUILD_DIR"
+COPY php.ini /etc/php-legacy/conf.d/
+COPY php-fpm.ini /etc/php-legacy/
+COPY php-fpm.conf /etc/php-legacy/php-fpm.d/

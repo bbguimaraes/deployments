@@ -8,6 +8,10 @@ local t <const> = {
     static = "static/static.sh",
     synapse = "synapse/synapse.sh",
     git = {"git-uwsgi", "git-nginx"},
+    icinga = {
+        "icinga-redis", "icinga-icinga", "icinga-db", "icinga-director",
+        "icinga-web", "icinga-nginx",
+    },
     nextcloud = {"nextcloud-memcached", "nextcloud-php", "nextcloud-nginx"},
     gitlab = {
         "gitlab-redis", "gitlab-gitaly", "gitlab-sidekiq", "gitlab-workhorse",
@@ -19,6 +23,12 @@ local t <const> = {
     ["nextcloud-memcached"] = "nextcloud/memcached.sh",
     ["nextcloud-nginx"] = "nextcloud/nginx.sh",
     ["nextcloud-php"] = "nextcloud/php.sh",
+    ["icinga-db"] = "icinga/db.sh",
+    ["icinga-director"] = "icinga/director.sh",
+    ["icinga-nginx"] = "icinga/nginx.sh",
+    ["icinga-icinga"] = "icinga/icinga.sh",
+    ["icinga-redis"] = "icinga/redis.sh",
+    ["icinga-web"] = "icinga/web.sh",
     ["gitlab-redis"] = "gitlab/redis.sh",
     ["gitlab-gitaly"] = "gitlab/gitaly.sh",
     ["gitlab-sidekiq"] = "gitlab/sidekiq.sh",

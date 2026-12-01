@@ -1,0 +1,24 @@
+FROM arch
+ENTRYPOINT ["/usr/bin/icinga2", "daemon"]
+RUN BUILD_PKGS='base-devel boost cmake mariadb-libs' \
+    && BUILD_DIR=/tmp/aur \
+    && mkdir --parents "$BUILD_DIR" \
+    && chown nobody "$BUILD_DIR" \
+    && pacman --noconfirm -Syu --needed \
+        $BUILD_PKGS \
+        bind boost-libs libedit protobuf monitoring-plugins postgresql-libs \
+    && cd "$BUILD_DIR/" \
+    && for pkg in icinga2; do \
+        runuser -u nobody -- \
+            curl --silent --show-error \
+            "https://aur.archlinux.org/cgit/aur.git/snapshot/$pkg.tar.gz" \
+            | runuser -u nobody -- tar -xz \
+        && pushd "$pkg/" \
+        && runuser -u nobody -- makepkg \
+        && pacman --noconfirm -U "$pkg"-*.pkg.tar.zst \
+        && popd \
+        || exit; \
+    done \
+    && pacman --noconfirm -Rs $BUILD_PKGS \
+    && rm -rf "$BUILD_DIR/icinga2" \
+    && chmod o+rx /etc/icinga2/
